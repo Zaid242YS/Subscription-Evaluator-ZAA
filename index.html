@@ -1,0 +1,1182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription ROI Justification Calculator | BMPA</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C8A951;
+  --gold-light: #E8D48B;
+  --gold-dark: #9A7B2E;
+  --navy: #0A1628;
+  --navy-mid: #132240;
+  --navy-light: #1A2D52;
+  --teal: #2EC4B6;
+  --teal-dark: #1A9E92;
+  --cream: #F5F0E8;
+  --cream-dark: #E8DFD0;
+  --text-primary: #F5F0E8;
+  --text-secondary: #A0AEC0;
+  --positive: #48BB78;
+  --negative: #FC8181;
+  --warning: #F6AD55;
+  --shadow-gold: 0 4px 20px rgba(200,169,81,0.15);
+  --shadow-deep: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== Background Pattern ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(200,169,81,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(46,196,182,0.06) 0%, transparent 50%),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(200,169,81,0.02) 80px, rgba(200,169,81,0.02) 81px),
+    repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(200,169,81,0.02) 80px, rgba(200,169,81,0.02) 81px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== Header ===== */
+.header {
+  position: relative;
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: linear-gradient(180deg, var(--navy-mid) 0%, var(--navy) 100%);
+  border-bottom: 1px solid rgba(200,169,81,0.2);
+}
+
+.bismillah {
+  font-family: 'Amiri', serif;
+  font-size: 2.2rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 30px rgba(200,169,81,0.3);
+  animation: fadeInDown 1s ease-out;
+}
+
+.header-brand {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  animation: fadeInDown 1s ease-out 0.15s both;
+}
+
+.header-brand span {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--cream) 0%, var(--gold-light) 50%, var(--cream) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+  animation: fadeInDown 1s ease-out 0.3s both;
+}
+
+.header-sub {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+  animation: fadeInDown 1s ease-out 0.45s both;
+}
+
+.gold-line {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 16px auto 0;
+  animation: fadeInDown 1s ease-out 0.6s both;
+}
+
+/* ===== Toolbar ===== */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(200,169,81,0.12);
+  flex-wrap: wrap;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: 1px solid rgba(200,169,81,0.25);
+  background: rgba(200,169,81,0.06);
+  color: var(--gold-light);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.5px;
+}
+
+.toolbar-btn:hover {
+  background: rgba(200,169,81,0.15);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-gold);
+}
+
+.toolbar-btn.danger {
+  border-color: rgba(252,129,129,0.3);
+  color: var(--negative);
+  background: rgba(252,129,129,0.06);
+}
+
+.toolbar-btn.danger:hover {
+  background: rgba(252,129,129,0.15);
+  border-color: var(--negative);
+}
+
+.toolbar-btn.primary {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: var(--navy);
+  border: none;
+  font-weight: 600;
+}
+
+.toolbar-btn.primary:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  box-shadow: 0 4px 16px rgba(200,169,81,0.35);
+}
+
+.toolbar-btn svg { width: 15px; height: 15px; }
+
+/* ===== Main Layout ===== */
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: linear-gradient(135deg, var(--navy-mid) 0%, rgba(19,34,64,0.7) 100%);
+  border: 1px solid rgba(200,169,81,0.12);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title .icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  background: rgba(200,169,81,0.12);
+  flex-shrink: 0;
+}
+
+.card-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  padding-left: 38px;
+}
+
+/* ===== Form Elements ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-group input, .form-group select {
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(200,169,81,0.15);
+  border-radius: 8px;
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  transition: all 0.25s;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,169,81,0.1);
+  background: rgba(0,0,0,0.35);
+}
+
+.form-group input::placeholder { color: rgba(160,174,192,0.4); }
+
+.form-group select option {
+  background: var(--navy-mid);
+  color: var(--cream);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.badge-primary {
+  background: rgba(200,169,81,0.15);
+  color: var(--gold-light);
+  border: 1px solid rgba(200,169,81,0.3);
+}
+
+.badge-secondary {
+  background: rgba(46,196,182,0.12);
+  color: var(--teal);
+  border: 1px solid rgba(46,196,182,0.3);
+}
+
+/* ===== Subscription Entry Rows ===== */
+.sub-entry {
+  background: rgba(0,0,0,0.15);
+  border: 1px solid rgba(200,169,81,0.08);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 12px;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.sub-entry:hover {
+  border-color: rgba(200,169,81,0.2);
+  background: rgba(0,0,0,0.2);
+}
+
+.sub-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sub-entry-num {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 0.9rem;
+}
+
+.remove-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(252,129,129,0.3);
+  background: rgba(252,129,129,0.08);
+  color: var(--negative);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all 0.25s;
+}
+
+.remove-btn:hover {
+  background: rgba(252,129,129,0.2);
+  border-color: var(--negative);
+  transform: scale(1.1);
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 2px dashed rgba(200,169,81,0.2);
+  background: transparent;
+  color: var(--gold);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 8px;
+}
+
+.add-btn:hover {
+  border-color: var(--gold);
+  background: rgba(200,169,81,0.06);
+}
+
+/* ===== Calculate Button ===== */
+.calc-btn-wrap {
+  text-align: center;
+  margin: 28px 0;
+}
+
+.calc-btn {
+  padding: 14px 48px;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+  color: var(--navy);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(200,169,81,0.3);
+}
+
+.calc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(200,169,81,0.45);
+}
+
+.calc-btn:active { transform: translateY(0); }
+
+/* ===== Results ===== */
+#results-section {
+  display: none;
+}
+
+#results-section.visible {
+  display: block;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(200,169,81,0.1);
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.metric-card:hover {
+  border-color: rgba(200,169,81,0.25);
+  transform: translateY(-2px);
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.metric-value.positive { color: var(--positive); }
+.metric-value.negative { color: var(--negative); }
+.metric-value.neutral { color: var(--gold-light); }
+.metric-value.teal { color: var(--teal); }
+
+.metric-note {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ===== Results Table ===== */
+.results-table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(200,169,81,0.1);
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.results-table thead th {
+  background: rgba(200,169,81,0.1);
+  color: var(--gold-light);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.results-table tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(200,169,81,0.06);
+  color: var(--cream);
+}
+
+.results-table tbody tr:hover {
+  background: rgba(200,169,81,0.04);
+}
+
+.results-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.verdict-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.verdict-justified {
+  background: rgba(72,187,120,0.15);
+  color: var(--positive);
+  border: 1px solid rgba(72,187,120,0.3);
+}
+
+.verdict-marginal {
+  background: rgba(246,173,85,0.15);
+  color: var(--warning);
+  border: 1px solid rgba(246,173,85,0.3);
+}
+
+.verdict-unjustified {
+  background: rgba(252,129,129,0.15);
+  color: var(--negative);
+  border: 1px solid rgba(252,129,129,0.3);
+}
+
+/* ===== Insights Panel ===== */
+.insights-panel {
+  background: linear-gradient(135deg, rgba(46,196,182,0.06), rgba(200,169,81,0.04));
+  border: 1px solid rgba(46,196,182,0.15);
+  border-radius: 10px;
+  padding: 22px;
+  margin-top: 16px;
+}
+
+.insight-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.insight-item:last-child { margin-bottom: 0; }
+
+.insight-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  margin-top: 2px;
+}
+
+.insight-icon.green { background: rgba(72,187,120,0.15); color: var(--positive); }
+.insight-icon.amber { background: rgba(246,173,85,0.15); color: var(--warning); }
+.insight-icon.red { background: rgba(252,129,129,0.15); color: var(--negative); }
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  padding: 30px 20px;
+  border-top: 1px solid rgba(200,169,81,0.1);
+  margin-top: 40px;
+}
+
+.footer-brand {
+  font-family: 'Amiri', serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.footer-text {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+}
+
+.footer-text a {
+  color: var(--gold-light);
+  text-decoration: none;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeInDown {
+  from { opacity:0; transform: translateY(-20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity:0; transform: translateY(24px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--navy);
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: var(--shadow-deep);
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--positive); }
+.toast.info { background: var(--gold); }
+.toast.error { background: var(--negative); }
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  .header { padding: 28px 16px 22px; }
+  .bismillah { font-size: 1.6rem; }
+  .card { padding: 18px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: 1fr 1fr; }
+  .toolbar { gap: 6px; }
+  .toolbar-btn { padding: 7px 12px; font-size: 0.72rem; }
+}
+
+/* ===== Print / PDF Styles ===== */
+@media print {
+  body { background: #fff; color: #1a1a1a; }
+  body::before { display: none; }
+  .toolbar, .add-btn, .remove-btn, .calc-btn-wrap { display: none !important; }
+  .card { border: 1px solid #ddd; background: #fff; break-inside: avoid; }
+  .card-title, .metric-value, .bismillah { color: #9A7B2E !important; -webkit-text-fill-color: #9A7B2E !important; }
+  .header { border-bottom: 2px solid #C8A951; }
+  .header h1 { -webkit-text-fill-color: #1a1a1a !important; }
+  .form-group input, .form-group select { border: 1px solid #ccc; background: #f9f9f9; color: #1a1a1a; }
+  .results-table thead th { background: #f0e8d0; color: #1a1a1a; }
+  .results-table tbody td { color: #1a1a1a; }
+  .sub-entry { background: #fafafa; border: 1px solid #ddd; }
+  .footer { border-top: 1px solid #C8A951; }
+  .toast { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+  <div class="header-brand">Developed &amp; Compiled by <span>Zaid Adib Ansari</span> — The Balanced Middle Path Academy, LLC</div>
+  <h1>Subscription ROI Justification Calculator</h1>
+  <p class="header-sub">Quantify the business value of every software subscription you pay for</p>
+  <div class="gold-line"></div>
+</header>
+
+<!-- Toolbar -->
+<nav class="toolbar" id="toolbar">
+  <button class="toolbar-btn" onclick="saveData()" title="Save current data to browser">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    Save
+  </button>
+  <button class="toolbar-btn" onclick="loadData()" title="Load saved data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Load
+  </button>
+  <button class="toolbar-btn danger" onclick="clearAll()" title="Clear all entries and results">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+    Clear All
+  </button>
+  <button class="toolbar-btn" onclick="exportCSV()" title="Download results as CSV">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Export CSV
+  </button>
+  <button class="toolbar-btn primary" onclick="generatePDF()" title="Generate printable PDF report">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    PDF Report
+  </button>
+</nav>
+
+<!-- Main Content -->
+<main class="app-container">
+
+  <!-- Business Context Card -->
+  <section class="card" style="animation-delay:0.1s">
+    <div class="card-title"><div class="icon">📊</div> Business Context</div>
+    <div class="card-desc">Set your baseline financial parameters to measure subscription ROI against.</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Your Hourly Rate ($)</label>
+        <input type="number" id="hourlyRate" placeholder="e.g. 75" min="0" step="0.01" value="75">
+      </div>
+      <div class="form-group">
+        <label>Working Hours / Month</label>
+        <input type="number" id="monthlyHours" placeholder="e.g. 160" min="0" value="160">
+      </div>
+      <div class="form-group">
+        <label>Monthly Revenue ($)</label>
+        <input type="number" id="monthlyRevenue" placeholder="e.g. 8000" min="0" step="0.01" value="8000">
+      </div>
+      <div class="form-group">
+        <label>Billing Period</label>
+        <select id="billingView">
+          <option value="monthly">Monthly View</option>
+          <option value="annual">Annual View</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subscription Entries -->
+  <section class="card" style="animation-delay:0.2s">
+    <div class="card-title"><div class="icon">🔧</div> Subscription Entries</div>
+    <div class="card-desc">Add each subscription, classify its work type, and estimate the value it delivers.</div>
+
+    <div id="entries-container">
+      <!-- Entries injected here -->
+    </div>
+
+    <button class="add-btn" onclick="addEntry()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Subscription
+    </button>
+  </section>
+
+  <!-- Calculate -->
+  <div class="calc-btn-wrap">
+    <button class="calc-btn" onclick="calculate()">Calculate ROI Justification</button>
+  </div>
+
+  <!-- Results Section -->
+  <div id="results-section">
+
+    <!-- Summary Metrics -->
+    <section class="card">
+      <div class="card-title"><div class="icon">📈</div> Executive Summary</div>
+      <div class="card-desc">High-level ROI metrics across all subscriptions.</div>
+      <div class="metric-grid" id="summary-metrics"></div>
+    </section>
+
+    <!-- Detailed Table -->
+    <section class="card">
+      <div class="card-title"><div class="icon">📋</div> Subscription Breakdown</div>
+      <div class="card-desc">Per-subscription ROI analysis with cost justification verdict.</div>
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>App Name</th>
+              <th>Classification</th>
+              <th>Cost</th>
+              <th>Hrs Saved</th>
+              <th>Value of Time</th>
+              <th>Revenue Uplift</th>
+              <th>Total Value</th>
+              <th>Net ROI</th>
+              <th>ROI %</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Insights -->
+    <section class="card">
+      <div class="card-title"><div class="icon">💡</div> Strategic Insights</div>
+      <div class="card-desc">Actionable recommendations based on your subscription portfolio analysis.</div>
+      <div class="insights-panel" id="insights-panel"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-brand">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+  <div class="footer-text">
+    &copy; 2025 <a href="#">The Balanced Middle Path Academy, LLC</a> &mdash; All Rights Reserved<br>
+    Developed &amp; Compiled by Zaid Adib Ansari &mdash; Balanced Middle Path Solutions
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA & STATE
+// ============================================================
+let entryCounter = 0;
+
+const CATEGORIES = [
+  { value: 'ai_writing', label: 'AI / Writing Assistant', primary: 'Content Production', secondary: 'Research & Ideation' },
+  { value: 'design', label: 'Design / Creative', primary: 'Visual Asset Creation', secondary: 'Brand Consistency' },
+  { value: 'project_mgmt', label: 'Project Management', primary: 'Task & Workflow Orchestration', secondary: 'Team Collaboration' },
+  { value: 'crm', label: 'CRM / Sales', primary: 'Lead & Pipeline Management', secondary: 'Client Communication' },
+  { value: 'marketing', label: 'Marketing / SEO', primary: 'Audience Growth & Analytics', secondary: 'Campaign Optimization' },
+  { value: 'finance', label: 'Finance / Accounting', primary: 'Financial Tracking & Reporting', secondary: 'Tax & Compliance' },
+  { value: 'communication', label: 'Communication / Meetings', primary: 'Real-time Collaboration', secondary: 'Async Coordination' },
+  { value: 'cloud', label: 'Cloud / Hosting', primary: 'Infrastructure & Deployment', secondary: 'Scalability & Security' },
+  { value: 'analytics', label: 'Analytics / BI', primary: 'Data Analysis & Reporting', secondary: 'Decision Support' },
+  { value: 'education', label: 'Education / Learning', primary: 'Skill Development', secondary: 'Professional Certification' },
+  { value: 'productivity', label: 'Productivity / Utilities', primary: 'Workflow Automation', secondary: 'Time Optimization' },
+  { value: 'social_media', label: 'Social Media / Scheduling', primary: 'Content Scheduling & Publishing', secondary: 'Engagement Analytics' },
+  { value: 'dev_tools', label: 'Developer Tools / IDE', primary: 'Code Development & Debugging', secondary: 'Version Control & CI/CD' },
+  { value: 'security', label: 'Security / VPN', primary: 'Data Protection', secondary: 'Compliance & Audit' },
+  { value: 'other', label: 'Other', primary: 'Custom Primary Work', secondary: 'Custom Secondary Work' },
+];
+
+function getCategoryByValue(val) {
+  return CATEGORIES.find(c => c.value === val) || CATEGORIES[CATEGORIES.length - 1];
+}
+
+// ============================================================
+// ENTRY MANAGEMENT
+// ============================================================
+function addEntry(data = null) {
+  entryCounter++;
+  const id = entryCounter;
+  const container = document.getElementById('entries-container');
+
+  const catOptions = CATEGORIES.map(c =>
+    `<option value="${c.value}" ${data && data.category === c.value ? 'selected' : ''}>${c.label}</option>`
+  ).join('');
+
+  const html = `
+  <div class="sub-entry" id="entry-${id}">
+    <div class="sub-entry-header">
+      <span class="sub-entry-num">Subscription #${id}</span>
+      <button class="remove-btn" onclick="removeEntry(${id})" title="Remove">&times;</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>App / Service Name</label>
+        <input type="text" id="name-${id}" placeholder="e.g. Canva Pro" value="${data ? data.name : ''}">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="cat-${id}" onchange="updateWorkLabels(${id})">${catOptions}</select>
+      </div>
+      <div class="form-group">
+        <label>Monthly Cost ($)</label>
+        <input type="number" id="cost-${id}" placeholder="e.g. 29.99" min="0" step="0.01" value="${data ? data.cost : ''}">
+      </div>
+      <div class="form-group">
+        <label>Hours Saved / Month</label>
+        <input type="number" id="hours-${id}" placeholder="e.g. 10" min="0" step="0.5" value="${data ? data.hours : ''}">
+      </div>
+      <div class="form-group">
+        <label>Est. Revenue Uplift / Month ($)</label>
+        <input type="number" id="revenue-${id}" placeholder="e.g. 200" min="0" step="0.01" value="${data ? data.revenue : ''}">
+      </div>
+      <div class="form-group">
+        <label>Usage Frequency</label>
+        <select id="freq-${id}">
+          <option value="daily" ${data && data.freq === 'daily' ? 'selected' : ''}>Daily</option>
+          <option value="weekly" ${data && data.freq === 'weekly' ? 'selected' : ''}>Weekly</option>
+          <option value="monthly" ${data && data.freq === 'monthly' ? 'selected' : ''}>Monthly</option>
+          <option value="rarely" ${data && data.freq === 'rarely' ? 'selected' : ''}>Rarely</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+      <span class="badge badge-primary" id="primary-badge-${id}">Primary: —</span>
+      <span class="badge badge-secondary" id="secondary-badge-${id}">Secondary: —</span>
+    </div>
+  </div>`;
+
+  container.insertAdjacentHTML('beforeend', html);
+  updateWorkLabels(id);
+}
+
+function updateWorkLabels(id) {
+  const catVal = document.getElementById(`cat-${id}`).value;
+  const cat = getCategoryByValue(catVal);
+  document.getElementById(`primary-badge-${id}`).textContent = `Primary: ${cat.primary}`;
+  document.getElementById(`secondary-badge-${id}`).textContent = `Secondary: ${cat.secondary}`;
+}
+
+function removeEntry(id) {
+  const el = document.getElementById(`entry-${id}`);
+  if (el) {
+    el.style.transition = 'all 0.3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(30px)';
+    setTimeout(() => el.remove(), 300);
+  }
+}
+
+function getAllEntries() {
+  const entries = [];
+  document.querySelectorAll('.sub-entry').forEach(el => {
+    const id = el.id.replace('entry-', '');
+    const name = document.getElementById(`name-${id}`)?.value.trim() || 'Unnamed';
+    const cat = document.getElementById(`cat-${id}`)?.value || 'other';
+    const cost = parseFloat(document.getElementById(`cost-${id}`)?.value) || 0;
+    const hours = parseFloat(document.getElementById(`hours-${id}`)?.value) || 0;
+    const revenue = parseFloat(document.getElementById(`revenue-${id}`)?.value) || 0;
+    const freq = document.getElementById(`freq-${id}`)?.value || 'monthly';
+    entries.push({ id, name, category: cat, cost, hours, revenue, freq });
+  });
+  return entries;
+}
+
+// ============================================================
+// CALCULATION ENGINE
+// ============================================================
+function calculate() {
+  const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+  const monthlyHours = parseFloat(document.getElementById('monthlyHours').value) || 160;
+  const monthlyRevenue = parseFloat(document.getElementById('monthlyRevenue').value) || 0;
+  const billingView = document.getElementById('billingView').value;
+  const multiplier = billingView === 'annual' ? 12 : 1;
+
+  const entries = getAllEntries();
+  if (entries.length === 0) {
+    showToast('Please add at least one subscription.', 'error');
+    return;
+  }
+
+  let totalCost = 0, totalValue = 0, totalHours = 0, totalRevUplift = 0;
+  let justified = 0, marginal = 0, unjustified = 0;
+
+  const rows = entries.map(e => {
+    const cost = e.cost * multiplier;
+    const valueOfTime = e.hours * hourlyRate * multiplier;
+    const revUplift = e.revenue * multiplier;
+    const totalVal = valueOfTime + revUplift;
+    const netROI = totalVal - cost;
+    const roiPct = cost > 0 ? ((totalVal - cost) / cost * 100) : 0;
+
+    let verdict, verdictClass;
+    if (roiPct >= 50) { verdict = 'Justified'; verdictClass = 'verdict-justified'; justified++; }
+    else if (roiPct >= 0) { verdict = 'Marginal'; verdictClass = 'verdict-marginal'; marginal++; }
+    else { verdict = 'Unjustified'; verdictClass = 'verdict-unjustified'; unjustified++; }
+
+    totalCost += cost;
+    totalValue += totalVal;
+    totalHours += e.hours * multiplier;
+    totalRevUplift += revUplift;
+
+    const cat = getCategoryByValue(e.category);
+
+    return { ...e, cost, valueOfTime, revUplift, totalVal, netROI, roiPct, verdict, verdictClass, cat, hoursM: e.hours * multiplier };
+  });
+
+  const portfolioROI = totalCost > 0 ? ((totalValue - totalCost) / totalCost * 100) : 0;
+  const costAsRevenuePercent = monthlyRevenue > 0 ? (totalCost / (monthlyRevenue * multiplier) * 100) : 0;
+  const periodLabel = billingView === 'annual' ? '/yr' : '/mo';
+
+  // Render summary metrics
+  document.getElementById('summary-metrics').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label">Total Subscription Cost</div>
+      <div class="metric-value neutral">$${totalCost.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+      <div class="metric-note">${periodLabel}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Total Delivered Value</div>
+      <div class="metric-value teal">$${totalValue.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+      <div class="metric-note">${periodLabel}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Portfolio Net ROI</div>
+      <div class="metric-value ${portfolioROI >= 0 ? 'positive' : 'negative'}">${portfolioROI.toFixed(1)}%</div>
+      <div class="metric-note">${portfolioROI >= 50 ? 'Strong return' : portfolioROI >= 0 ? 'Break-even zone' : 'Negative return'}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Hours Reclaimed</div>
+      <div class="metric-value teal">${totalHours.toFixed(1)}</div>
+      <div class="metric-note">hours ${periodLabel}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Revenue Uplift</div>
+      <div class="metric-value positive">$${totalRevUplift.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+      <div class="metric-note">${periodLabel}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Cost as % of Revenue</div>
+      <div class="metric-value ${costAsRevenuePercent <= 5 ? 'positive' : costAsRevenuePercent <= 15 ? 'neutral' : 'negative'}">${costAsRevenuePercent.toFixed(1)}%</div>
+      <div class="metric-note">${costAsRevenuePercent <= 5 ? 'Efficient' : costAsRevenuePercent <= 15 ? 'Moderate' : 'High spend'}</div>
+    </div>
+  `;
+
+  // Render table rows
+  document.getElementById('results-body').innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>
+        <span style="font-size:0.7rem;color:var(--gold-light)">${r.cat.primary}</span><br>
+        <span style="font-size:0.65rem;color:var(--text-secondary)">${r.cat.secondary}</span>
+      </td>
+      <td>$${r.cost.toFixed(2)}</td>
+      <td>${r.hoursM.toFixed(1)}</td>
+      <td>$${r.valueOfTime.toFixed(2)}</td>
+      <td>$${r.revUplift.toFixed(2)}</td>
+      <td>$${r.totalVal.toFixed(2)}</td>
+      <td style="color:${r.netROI >= 0 ? 'var(--positive)' : 'var(--negative)'}">$${r.netROI.toFixed(2)}</td>
+      <td style="color:${r.roiPct >= 50 ? 'var(--positive)' : r.roiPct >= 0 ? 'var(--warning)' : 'var(--negative)'}">${r.roiPct.toFixed(1)}%</td>
+      <td><span class="verdict-badge ${r.verdictClass}">${r.verdict}</span></td>
+    </tr>
+  `).join('');
+
+  // Generate insights
+  generateInsights(rows, { totalCost, totalValue, portfolioROI, costAsRevenuePercent, justified, marginal, unjustified, periodLabel });
+
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').classList.add('visible');
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast('Analysis complete!', 'success');
+}
+
+function generateInsights(rows, summary) {
+  const insights = [];
+
+  if (summary.justified > 0) {
+    insights.push({ icon: 'green', text: `${summary.justified} subscription(s) are clearly justified with strong positive ROI. These are delivering measurable value above their cost.` });
+  }
+  if (summary.marginal > 0) {
+    insights.push({ icon: 'amber', text: `${summary.marginal} subscription(s) are marginal — they break even but don't deliver strong returns. Review usage frequency and consider downgrading plans.` });
+  }
+  if (summary.unjustified > 0) {
+    insights.push({ icon: 'red', text: `${summary.unjustified} subscription(s) show negative ROI. Consider cancelling or finding free alternatives to recover $${rows.filter(r => r.verdict === 'Unjustified').reduce((s,r) => s + r.cost, 0).toFixed(2)}${summary.periodLabel}.` });
+  }
+
+  const rareSubs = rows.filter(r => r.freq === 'rarely');
+  if (rareSubs.length > 0) {
+    insights.push({ icon: 'amber', text: `${rareSubs.length} subscription(s) are rarely used (${rareSubs.map(r => r.name).join(', ')}). Low usage often signals low value — audit whether these can be paused or cancelled.` });
+  }
+
+  if (summary.costAsRevenuePercent > 15) {
+    insights.push({ icon: 'red', text: `Your subscription spend is ${summary.costAsRevenuePercent.toFixed(1)}% of revenue — above the recommended 5-10% threshold. Prioritize high-ROI tools and consolidate overlapping functionality.` });
+  } else if (summary.costAsRevenuePercent <= 5) {
+    insights.push({ icon: 'green', text: `Subscription spend is a lean ${summary.costAsRevenuePercent.toFixed(1)}% of revenue. You're investing efficiently in tools that support your business.` });
+  }
+
+  const topROI = [...rows].sort((a, b) => b.roiPct - a.roiPct)[0];
+  if (topROI && topROI.roiPct > 0) {
+    insights.push({ icon: 'green', text: `Your highest-ROI subscription is "${topROI.name}" at ${topROI.roiPct.toFixed(0)}% return. Consider maximizing usage or upgrading if it offers additional time-saving features.` });
+  }
+
+  if (insights.length === 0) {
+    insights.push({ icon: 'amber', text: 'Add subscription data and click Calculate to see insights.' });
+  }
+
+  document.getElementById('insights-panel').innerHTML = insights.map(i => `
+    <div class="insight-item">
+      <div class="insight-icon ${i.icon}">${i.icon === 'green' ? '✓' : i.icon === 'amber' ? '!' : '✕'}</div>
+      <div>${i.text}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// TOOLBAR ACTIONS
+// ============================================================
+function clearAll() {
+  // Clear all subscription entries
+  var container = document.getElementById('entries-container');
+  while (container.firstChild) {
+    container.removeChild(container.firstChild);
+  }
+  entryCounter = 0;
+  // Hide and clear results
+  var resultsSection = document.getElementById('results-section');
+  resultsSection.classList.remove('visible');
+  resultsSection.style.display = 'none';
+  document.getElementById('summary-metrics').innerHTML = '';
+  document.getElementById('results-body').innerHTML = '';
+  document.getElementById('insights-panel').innerHTML = '';
+  // Reset business context fields
+  document.getElementById('hourlyRate').value = '';
+  document.getElementById('monthlyHours').value = '';
+  document.getElementById('monthlyRevenue').value = '';
+  document.getElementById('billingView').selectedIndex = 0;
+  showToast('All data cleared', 'info');
+}
+
+function saveData() {
+  const data = {
+    context: {
+      hourlyRate: document.getElementById('hourlyRate').value,
+      monthlyHours: document.getElementById('monthlyHours').value,
+      monthlyRevenue: document.getElementById('monthlyRevenue').value,
+      billingView: document.getElementById('billingView').value,
+    },
+    entries: getAllEntries(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'subscription-roi-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Data saved to file', 'success');
+}
+
+function loadData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.context) {
+          document.getElementById('hourlyRate').value = data.context.hourlyRate || '';
+          document.getElementById('monthlyHours').value = data.context.monthlyHours || '';
+          document.getElementById('monthlyRevenue').value = data.context.monthlyRevenue || '';
+          document.getElementById('billingView').value = data.context.billingView || 'monthly';
+        }
+        document.getElementById('entries-container').innerHTML = '';
+        entryCounter = 0;
+        if (data.entries) data.entries.forEach(entry => addEntry(entry));
+        showToast('Data loaded successfully', 'success');
+      } catch {
+        showToast('Invalid file format', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function exportCSV() {
+  const entries = getAllEntries();
+  if (entries.length === 0) { showToast('No data to export', 'error'); return; }
+
+  const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+  let csv = 'App Name,Category,Primary Work,Secondary Work,Monthly Cost,Hours Saved/Mo,Value of Time,Revenue Uplift,Total Value,Net ROI,ROI %,Verdict\n';
+
+  entries.forEach(e => {
+    const cat = getCategoryByValue(e.category);
+    const valueOfTime = e.hours * hourlyRate;
+    const totalVal = valueOfTime + e.revenue;
+    const netROI = totalVal - e.cost;
+    const roiPct = e.cost > 0 ? ((totalVal - e.cost) / e.cost * 100) : 0;
+    const verdict = roiPct >= 50 ? 'Justified' : roiPct >= 0 ? 'Marginal' : 'Unjustified';
+    csv += `"${e.name}","${cat.label}","${cat.primary}","${cat.secondary}",${e.cost},${e.hours},${valueOfTime.toFixed(2)},${e.revenue},${totalVal.toFixed(2)},${netROI.toFixed(2)},${roiPct.toFixed(1)}%,${verdict}\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'subscription-roi-report.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV exported', 'success');
+}
+
+function generatePDF() {
+  showToast('Preparing PDF...', 'info');
+  setTimeout(() => window.print(), 400);
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function showToast(msg, type = 'info') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast ${type} show`;
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+addEntry({ name: 'Claude Pro', category: 'ai_writing', cost: 20, hours: 15, revenue: 300, freq: 'daily' });
+addEntry({ name: 'Canva Pro', category: 'design', cost: 12.99, hours: 8, revenue: 150, freq: 'daily' });
+addEntry({ name: '', category: 'other', cost: '', hours: '', revenue: '', freq: 'monthly' });
+</script>
+
+</body>
+</html>
